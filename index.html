@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bowl parlay tracker</title>
+<meta name="description" content="Live odds for Dylan's and Matthew's 20-pick bowl cards">
+<meta property="og:title" content="Bowl parlay tracker">
+<meta property="og:description" content="Dylan vs Matthew: live 20-leg parlay odds">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-title" content="Bowl Parlay">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10131a);--ink:light-dark(#12151c,#f1f3f7);--mute:light-dark(#555c69,#a7afbd);--line:light-dark(#d9dce2,#2c323e);--d:#1746d1;--m:#b93a08;--dt:light-dark(#1746d1,#8fadff);--mt:light-dark(#b93a08,#ff9b6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big,.num{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
+h2{font-size:32px}.num,.big{font-variant-numeric:tabular-nums}
+.wrap{max-width:1240px;margin:auto;padding:0 16px}
+.sub{color:var(--mute);margin:4px 0 0;max-width:68ch}
+section{padding:32px 0 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{padding:20px 0 16px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+h1{font-size:36px}
+button{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 18px;border:0;border-radius:6px;background:var(--ink);color:var(--bg);cursor:pointer}
+button:disabled{opacity:.55}button:focus-visible{outline:3px solid var(--dt);outline-offset:2px}
+#stamp{font-size:14px;color:var(--mute);margin:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.card{color:#fff;padding:22px max(16px,calc((100vw - 1240px)/2 + 16px))}
+.card.d{background:var(--d)}.card.m{background:var(--m)}
+@media(min-width:712px){.card.d{padding-right:28px}.card.m{padding-left:28px}}
+.card h2{font-size:28px;display:flex;justify-content:space-between;gap:12px}
+.card p{margin:10px 0 0}.big{font-size:clamp(46px,13vw,76px)}
+.bust{display:inline-block;background:#fff;color:#12151c;font-weight:600;padding:2px 10px;border-radius:4px}
+dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 0;border-top:1px solid #ffffff66;padding-top:12px}
+dt{font-size:14px}dd{margin:0;font-size:26px}
+</style>
+<div class="wrap"><header><div><h1>Bowl parlay tracker</h1><p id="stamp">Loading odds</p></div><button id="refresh">Refresh now</button></header></div>
+<div class="cards" id="cards"></div>
+<style>
+.ladders{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px 40px;margin-top:16px}
+h3{margin:0 0 6px;font-size:18px}
+.rung{display:grid;grid-template-columns:62px minmax(0,1fr) 56px 118px;gap:10px;align-items:center;min-height:38px;border-top:1px solid var(--line)}
+.rung .num{font-size:20px;text-align:right}.rung .pc{text-align:right;font-size:15px}
+.bar{height:14px;background:var(--line)}.bar i{display:block;height:100%}
+.d .bar i{background:var(--dt)}.m .bar i{background:var(--mt)}
+.duel{display:flex;height:52px;margin-top:14px;color:#fff;font-weight:600}
+.duel div{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden}
+.duelkey{display:flex;flex-wrap:wrap;gap:4px 24px;margin:8px 0 0}
+</style>
+<main class="wrap">
+<section><h2>Odds of cashing, 14 through 20 correct</h2><p class="sub">Chance of getting at least that many right, with the matching fair moneyline. The 14+ row is the odds of any payout.</p><div class="ladders" id="ladders"></div></section>
+<section><h2>Who finishes ahead</h2><p class="sub" id="dueltext"></p><div class="duel" id="duel"></div><p class="duelkey" id="duelkey"></p></section>
+<style>
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:0 40px;margin-top:12px}
+.g{border-top:1px solid var(--line);padding:12px 0}
+.gh{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mute)}.gh b{color:var(--ink);font-size:16px}
+.live{color:var(--mt);font-weight:600}
+.t{display:grid;grid-template-columns:minmax(0,1fr) auto 34px 58px;gap:8px;align-items:center;min-height:32px}
+.t .num{font-size:20px;text-align:right}.t.lost{color:var(--mute)}.t.lost .nm{text-decoration:line-through}.t.won .nm{font-weight:600}
+.chip{display:inline-block;color:#fff;font-size:13px;font-weight:600;padding:1px 7px;border-radius:4px;margin-left:4px}.chip.d{background:var(--d)}.chip.m{background:var(--m)}
+footer{border-top:1px solid var(--line);margin-top:32px;padding:16px 0 40px;font-size:15px;color:var(--mute)}footer p{max-width:75ch;margin:0 0 8px}
+</style>
+<section><h2>All 20 games</h2><p class="sub">Moneylines are the latest before kickoff. Tags show who picked that team.</p><div class="games" id="games"></div></section>
+<footer><p>Parlay moneyline: the decimal odds of all 20 picks at their pregame moneylines, multiplied together. This is what a sportsbook-style 20-leg ticket would pay, vig included.</p><p>Live odds, cash odds and the head-to-head use win probabilities with the vig removed. Finished games count as won or lost, and games are treated as independent. For a game in progress without a quoted win probability, it is estimated from the score, time left and pregame line. Real contest payout amounts are not included.</p><p>Scores and DraftKings moneylines come from ESPN's public scoreboard feed, every 30 seconds on game days while this page is open. If a kickoff line was never seen on this device, the line from the afternoon of Dec 26 is used. Lines move, so check the book before betting.</p></footer>
+</main>
+<script>
+{
+// a = first team, b = second. d/m = picks. ma/mb are fallback pregame moneylines; ESPN's feed replaces them.
+const G=[
+['pinstripe','Pinstripe','2026-12-26T12:00','Virginia','Northwestern',124,-148,'a','b'],
+['fenway','Fenway','2026-12-26T14:00','James Madison','Pittsburgh',-425,330,'a','a'],
+['mayo',"Duke's Mayo",'2026-12-26T15:30','North Carolina','Illinois',-305,245,'a','a'],
+['ventures','68 Ventures','2026-12-26T17:30','Central Michigan','Marshall',195,-238,'a','b'],
+['cactus','Cactus','2026-12-26T19:30','UCF','Minnesota',-185,154,'a','b'],
+['military','Military','2026-12-28T14:00','Army','Virginia Tech',105,-125,'a','b'],
+['holiday','Holiday','2026-12-28T17:00','Arizona','Duke',-230,190,'a','a'],
+['birmingham','Birmingham','2026-12-29T14:00','South Carolina','East Carolina',-650,470,'a','a'],
+['poptarts','Pop-Tarts','2026-12-29T17:30','Oklahoma State','Clemson',114,-135,'a','a'],
+['alamo','Alamo','2026-12-29T21:00','Houston','Oregon',140,-166,'a','b'],
+['gator','Gator','2026-12-30T11:30','Auburn','Louisville',-270,220,'a','a'],
+['musiccity','Music City','2026-12-30T15:00','Kentucky','Penn State',-162,136,'a','a'],
+['fiesta','Fiesta','2026-12-30T19:30','Miami','Utah',-120,100,'a','b'],
+['reliaquest','ReliaQuest','2026-12-31T12:00','Florida','Nebraska',-148,124,'a','b'],
+['sun','Sun','2026-12-31T14:00','UCLA','SMU',-218,180,'a','a'],
+['lasvegas','Las Vegas','2026-12-31T15:45','Ole Miss','USC',102,-122,'a','b'],
+['texas','Texas','2026-12-31T19:30','Baylor','Missouri',130,-155,'a','b'],
+['cotton','Cotton','2027-01-01T12:00','Notre Dame','Iowa',-380,300,'a','a'],
+['peach','Peach','2027-01-01T16:00','Georgia','BYU',-900,600,'a','a'],
+['rose','Rose','2027-01-01T20:00','Texas','Wake Forest',-166,140,'a','a']
+].map(([id,bowl,t,a,b,ma,mb,d,m])=>({id,bowl,start:new Date(t+':00-05:00'),a,b,ma,mb,d,m}));
+const KEY='bowl-parlay-v1';let state={updatedAt:null,games:{}},trouble=false;
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v?.games)state=v}catch{}
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const okML=n=>Number.isFinite(n)&&Math.abs(n)>=100&&Math.abs(n)<=100000,okS=n=>Number.isInteger(n)&&n>=0&&n<200;
+const dec=m=>m>0?1+m/100:1+100/-m,imp=m=>1/dec(m);
+const cur=g=>{const s=state.games?.[g.id]||{};return{...g,status:['live','final'].includes(s.status)?s.status:'pre',ma:okML(s.ma)?s.ma:g.ma,mb:okML(s.mb)?s.mb:g.mb,sa:s.sa,sb:s.sb,clock:s.clock,pa:s.pa}};
+const phi=z=>{const t=1/(1+.2316419*Math.abs(z)),u=.3989423*Math.exp(-z*z/2)*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-u:u};
+const inv=p=>{let l=-6,h=6;for(let i=0;i<40;i++){const m=(l+h)/2;phi(m)<p?l=m:h=m}return(l+h)/2};
+const probA=g=>{if(g.status==='final'&&okS(g.sa)&&okS(g.sb)&&g.sa!==g.sb)return g.sa>g.sb?1:0;
+ if(g.status==='live'&&typeof g.pa==='number'&&g.pa>=0&&g.pa<=1)return Math.min(.999,Math.max(.001,g.pa));
+ const x=imp(g.ma),y=imp(g.mb),p=x/(x+y),c=/^Q([1-4]) (\d+):(\d\d)$/.exec(g.clock||'');
+ // No quoted live probability: estimate from score, time left and the pregame line (final margin SD about 16 points).
+ if(g.status==='live'&&okS(g.sa)&&okS(g.sb)&&(c||g.clock==='Halftime')){const f=c?Math.max(.003,((4-c[1])*900+c[2]*60+ +c[3])/3600):.5;return Math.min(.999,Math.max(.001,phi((g.sa-g.sb+16*inv(p)*f)/(16*Math.sqrt(f)))))}
+ return p};
+const pick=(g,w)=>g[w]==='a'?probA(g):1-probA(g);
+const dist=ps=>ps.reduce((q,p)=>{const r=Array(q.length+1).fill(0);q.forEach((v,i)=>{r[i]+=v*(1-p);r[i+1]+=v*p});return r},[1]);
+const sig=n=>{if(n<1e4)return Math.round(n);const k=10**(Math.floor(Math.log10(n))-3);return Math.round(n/k)*k};
+const ml=p=>p<=0?'Out':p>=1-1e-12?'Locked':p>.5?'-'+sig(100*p/(1-p)).toLocaleString('en-US'):'+'+sig(100*(1-p)/p).toLocaleString('en-US');
+const line=n=>n>0?'+'+n:String(n);
+const pc=p=>p<=0?'0%':p>=1-1e-12?'100%':p<.0001?'<0.01%':p<.01?(p*100).toFixed(2)+'%':p>.999?'>99.9%':(p*100).toFixed(1)+'%';
+const calc=(gs,w)=>{const ps=gs.map(g=>pick(g,w)),q=dist(ps),al=k=>Math.min(1,Math.max(0,q.slice(k).reduce((a,b)=>a+b,0)));
+ const done=gs.filter(g=>g.status==='final'),wins=done.filter(g=>pick(g,w)===1).length;
+ return{book:Math.round((gs.reduce((x,g)=>x*dec(g[w]==='a'?g.ma:g.mb),1)-1)*100),al,wins,losses:done.length-wins,exp:ps.reduce((a,b)=>a+b,0)}};
+const NAMES={d:'Dylan',m:'Matthew'};
+function draw(){
+ const gs=G.map(cur),R={d:calc(gs,'d'),m:calc(gs,'m')};
+ const up=state.updatedAt&&new Date(state.updatedAt).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit',second:'2-digit'});
+ $('stamp').textContent=trouble?"Can't reach ESPN. "+(up?'Showing numbers from '+up:'Showing lines from Dec 26'):up?'Live from ESPN, updated '+up:'Connecting to ESPN';
+ $('cards').innerHTML=['d','m'].map(w=>{const r=R[w];return `<div class="card ${w}"><h2><span>${NAMES[w]}</span><span>${r.wins}-${r.losses}</span></h2><p>20-leg parlay moneyline</p><div class="big">+${r.book.toLocaleString('en-US')}</div><p>${r.losses?`<span class="bust">Perfect card gone, ${r.losses} missed</span>`:`Live fair odds of 20 for 20: <b>${ml(r.al(20))}</b>`}</p><dl><div><dt>Odds to cash (14+)</dt><dd class="num">${ml(r.al(14))}</dd></div><div><dt>Chance to cash</dt><dd class="num">${pc(r.al(14))}</dd></div><div><dt>Expected correct</dt><dd class="num">${r.exp.toFixed(1)}</dd></div></dl></div>`}).join('');
+ $('ladders').innerHTML=['d','m'].map(w=>`<div class="${w}"><h3>${NAMES[w]}</h3>${[14,15,16,17,18,19,20].map(k=>{const p=R[w].al(k);return `<div class="rung"><b>${k===20?'All 20':k+'+'}</b><div class="bar"><i style="width:${p*100}%"></i></div><span class="pc">${pc(p)}</span><span class="num">${ml(p)}</span></div>`}).join('')}</div>`).join('');
+ const df=gs.filter(g=>g.d!==g.m),q=dist(df.map(g=>pick(g,'d')));let D=0,M=0,T=0;q.forEach((v,i)=>{const o=df.length-i;i>o?D+=v:i<o?M+=v:T+=v});
+ $('dueltext').textContent=`The cards differ on ${df.length} of 20 games. The other ${20-df.length} move both cards together.`;
+ $('duel').innerHTML=`<div style="width:${D*100}%;background:var(--d)">${pc(D)}</div>${T>0?`<div style="width:${T*100}%;background:#555c69">${pc(T)}</div>`:''}<div style="width:${M*100}%;background:var(--m)">${pc(M)}</div>`;
+ $('duelkey').innerHTML=`<span>Dylan ahead <b>${pc(D)}</b></span>${T>0?`<span>Tie <b>${pc(T)}</b></span>`:''}<span>Matthew ahead <b>${pc(M)}</b></span>`;
+ $('games').innerHTML=gs.map(g=>{const p=probA(g),f=g.status==='final',when=g.start.toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/New_York'})+' ET';
+  const st=f?'Final':g.status==='live'?`<span class="live">Live ${esc(state.games[g.id]?.ot?'OT':g.clock)}</span>`:Date.now()>+g.start?'Started, score pending':when;
+  const row=(k,n,m,s,pr)=>`<div class="t ${f?(pr===1?'won':'lost'):''}"><span class="nm">${n}${g.status==='live'?` <small>${pc(pr)}</small>`:''}</span><span>${['d','m'].filter(w=>g[w]===k).map(w=>`<span class="chip ${w}">${NAMES[w]}</span>`).join('')}</span><span class="num">${g.status!=='pre'&&okS(s)?s:''}</span><span class="num">${line(m)}</span></div>`;
+  return `<div class="g"><div class="gh"><b>${esc(g.bowl)}</b><span>${st}</span></div>${row('a',esc(g.a),g.ma,g.sa,p)}${row('b',esc(g.b),g.mb,g.sb,1-p)}</div>`}).join('');
+}
+draw();
+// ESPN rejects date ranges, so ask one day at a time: open game days every 30 s, future days every 10 min.
+const API='https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=100&dates=';
+const day=d=>d.toLocaleDateString('en-CA',{timeZone:'America/New_York'}).replace(/-/g,''),seen={};
+const num=x=>x==null||x===''?NaN:/^even$/i.test(x)?100:Number(x);
+function apply(g,events){
+ const is=(c,n)=>[c.team?.location,c.team?.shortDisplayName].includes(n);
+ for(const e of events){const c=e.competitions?.[0],t=c?.competitors||[];if(t.length!==2)continue;
+  let A=t.find(x=>is(x,g.a)),B=t.find(x=>is(x,g.b));if(!A&&!B)continue;A??=t.find(x=>x!==B);B??=t.find(x=>x!==A);if(A===B)continue;
+  const o={...state.games[g.id]},st=c.status||e.status||{},ty=st.type||{};
+  if(ty.state==='pre'){o.status='pre';
+   const m=(c.odds||[]).find(x=>x?.moneyline)?.moneyline,line=x=>num(m?.[x.homeAway]?.close?.odds??m?.[x.homeAway]?.open?.odds),a=line(A),b=line(B);
+   if(okML(a)&&okML(b)){o.ma=a;o.mb=b}}
+  else{const x=Number(A.score),y=Number(B.score);if(!okS(x)||!okS(y))return;
+   if(ty.completed&&x!==y){o.status='final';o.sa=x;o.sb=y;delete o.pa;delete o.ot}
+   else if(ty.state==='in'){o.status='live';o.sa=x;o.sb=y;o.ot=st.period>4;
+    o.clock=ty.name==='STATUS_HALFTIME'?'Halftime':o.ot?'Q4 0:01':'Q'+st.period+' '+(/^\d+:\d\d$/.test(st.displayClock)?st.displayClock:'0:00');
+    const h=c.situation?.lastPlay?.probability?.homeWinPercentage;if(typeof h==='number')o.pa=A.homeAway==='home'?h:1-h;else delete o.pa}
+   else return}
+  state.games[g.id]=o;return}
+}
+let busy=false;
+async function poll(force){
+ if(busy||document.hidden&&!force)return;busy=true;const b=$('refresh');b.disabled=true;
+ const today=day(new Date()),days=[...new Set(G.filter(g=>state.games[g.id]?.status!=='final').map(g=>day(g.start)))].filter(d=>force||d<=today||Date.now()-(seen[d]||0)>6e5);
+ const res=await Promise.allSettled(days.map(async d=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
+  try{const r=await fetch(API+d,{signal:c.signal,cache:'no-store'});if(!r.ok)throw Error(r.status);const j=await r.json();if(!Array.isArray(j.events))throw Error('shape');G.filter(g=>day(g.start)===d).forEach(g=>apply(g,j.events));seen[d]=Date.now()}finally{clearTimeout(t)}}));
+ if(res.length){trouble=res.some(r=>r.status==='rejected');if(res.some(r=>r.status==='fulfilled')&&!trouble){state.updatedAt=new Date().toISOString()}try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}}
+ draw();b.disabled=false;busy=false;
+}
+$('refresh').addEventListener('click',()=>poll(true));
+document.addEventListener('visibilitychange',()=>poll());
+poll(true);setInterval(poll,30000,false);
+}
+</script></body></html>
